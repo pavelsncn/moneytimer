@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Money Timer</title>
+  <style>
+    :root {
+      --primary-color: #4a6bff;
+      --positive-color: #2ecc71;
+      --negative-color: #e74c3c;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #f8f9fa;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      margin-bottom: 20px;
+      color: var(--primary-color);
+      text-align: center;
+    }
+    
+    .stats-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      width: 100%;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+    
+    .stat-value {
+      font-weight: 600;
+    }
+    
+    .positive { color: var(--positive-color); }
+    .negative { color: var(--negative-color); }
+    
+    .time-stats {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      width: 100%;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    .time-stats table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .time-stats th, .time-stats td {
+      padding: 8px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .time-stats th {
+      font-weight: 500;
+      color: #666;
+    }
+    
+    .time-stats tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .form-section {
+      background: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      width: 100%;
+    }
+    
+    .section-title {
+      margin-top: 0;
+      margin-bottom: 16px;
+      color: var(--primary-color);
+      font-size: 18px;
+    }
+    
+    .input-row {
+      display: flex;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    
+    .input-name {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    
+    .input-amount {
+      width: 100px;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    
+    button {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0 16px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-left: 8px;
+      transition: background 0.2s;
+    }
+    
+    button:hover {
+      background: #3a5bef;
+    }
+    
+    .start-btn {
+      background: #2ecc71;
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .start-btn:hover {
+      background: #27ae60;
+    }
+    
+    .start-btn:disabled {
+      background: #95a5a6;
+      cursor: not-allowed;
+    }
+    
+    .list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .list-item-name {
+      flex: 1;
+      margin-right: 10px;
+      word-break: break-word;
+    }
+    
+    .list-item-amount {
+      font-weight: 500;
+      margin-right: 10px;
+      min-width: 80px;
+      text-align: right;
+    }
+    
+    .delete-btn {
+      background: #ff5a5a;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    
+    .delete-btn:hover {
+      background: #e74c3c;
+    }
+    
+    .reset-btn {
+      background: #ff5a5a;
+      width: 100%;
+      padding: 12px;
+      margin-top: 20px;
+    }
+    
+    .reset-btn:hover {
+      background: #e74c3c;
+    }
+    
+    .time-info {
+      font-size: 14px;
+      color: #777;
+      text-align: center;
+      margin-top: 20px;
+    }
+    
+    .elapsed-time {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+    
+    .status-info {
+      font-size: 14px;
+      color: #666;
+      text-align: center;
+      margin-bottom: 10px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <h1>💰 Money Timer</h1>
+  
+  <div class="stats-card">
+    <div class="elapsed-time">Время работы: <span id="elapsed-time">00:00:00</span></div>
+    <div class="status-info" id="status-info">Введите данные и нажмите "Начать расчет"</div>
+    <div class="stat-row">
+      <span>Заработано:</span>
+      <span class="stat-value" id="earned">0.00 ₽</span>
+    </div>
+    <div class="stat-row">
+      <span>Потрачено:</span>
+      <span class="stat-value" id="spent">0.00 ₽</span>
+    </div>
+    <div class="stat-row">
+      <span>Баланс:</span>
+      <span class="stat-value" id="balance">0.00 ₽</span>
+    </div>
+  </div>
+
+  <button id="startBtn" class="start-btn" onclick="startCalculation()">Начать расчет</button>
+
+  <div class="time-stats">
+    <h3 class="section-title">Ваши доходы и расходы</h3>
+    <table>
+      <tr>
+        <th>Период</th>
+        <th>Доход</th>
+        <th>Расход</th>
+        <th>Разница</th>
+      </tr>
+      <tr>
+        <td>В секунду</td>
+        <td id="per-second-income">0 ₽</td>
+        <td id="per-second-expense">0 ₽</td>
+        <td id="per-second-difference">0 ₽</td>
+      </tr>
+      <tr>
+        <td>В минуту</td>
+        <td id="per-minute-income">0 ₽</td>
+        <td id="per-minute-expense">0 ₽</td>
+        <td id="per-minute-difference">0 ₽</td>
+      </tr>
+      <tr>
+        <td>В час</td>
+        <td id="per-hour-income">0 ₽</td>
+        <td id="per-hour-expense">0 ₽</td>
+        <td id="per-hour-difference">0 ₽</td>
+      </tr>
+      <tr>
+        <td>В день</td>
+        <td id="per-day-income">0 ₽</td>
+        <td id="per-day-expense">0 ₽</td>
+        <td id="per-day-difference">0 ₽</td>
+      </tr>
+      <tr>
+        <td>В месяц</td>
+        <td id="per-month-income">0 ₽</td>
+        <td id="per-month-expense">0 ₽</td>
+        <td id="per-month-difference">0 ₽</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="form-section">
+    <h3 class="section-title">Доходы</h3>
+    <div class="input-row">
+      <input id="incomeNameInput" class="input-name" type="text" placeholder="Название дохода">
+      <input id="incomeInput" class="input-amount" type="number" placeholder="Сумма">
+      <button onclick="addIncome()">+</button>
+    </div>
+    <ul class="list" id="income-list"></ul>
+    <div class="stat-row">
+      <span>Общий доход в месяц:</span>
+      <span class="stat-value" id="total-income">0 ₽</span>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3 class="section-title">Расходы</h3>
+    <div class="input-row">
+      <input id="expenseNameInput" class="input-name" type="text" placeholder="Название расхода">
+      <input id="expenseInput" class="input-amount" type="number" placeholder="Сумма">
+      <button onclick="addExpense()">+</button>
+    </div>
+    <ul class="list" id="expense-list"></ul>
+    <div class="stat-row">
+      <span>Общий расход в месяц:</span>
+      <span class="stat-value" id="total-expense">0 ₽</span>
+    </div>
+  </div>
+  
+  <button class="reset-btn" onclick="resetAll()">Сбросить все данные</button>
+  
+  <div class="time-info">
+    <div>Текущее время: <span id="current-time"></span></div>
+    <div>Обновляется каждую секунду</div>
+  </div>
+
+<script>
+  const SECONDS_IN_MONTH = 30 * 24 * 60 * 60;
+  const SECONDS_IN_DAY = 24 * 60 * 60;
+  const SECONDS_IN_HOUR = 60 * 60;
+  const SECONDS_IN_MINUTE = 60;
+  const UPDATE_INTERVAL = 1000; // 1 секунда
+
+  let incomes = JSON.parse(localStorage.getItem('incomes')) || [];
+  let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+  let earned = parseFloat(localStorage.getItem('earned')) || 0;
+  let spent = parseFloat(localStorage.getItem('spent')) || 0;
+  let lastUpdateTime = localStorage.getItem('lastUpdateTime') ? new Date(localStorage.getItem('lastUpdateTime')) : new Date();
+  let startTime = localStorage.getItem('startTime') ? new Date(localStorage.getItem('startTime')) : new Date();
+  let isRunning = localStorage.getItem('isRunning') === 'true' || false;
+  let updateInterval = null;
+  
+  if (!localStorage.getItem('startTime')) {
+    localStorage.setItem('startTime', startTime);
+  }
+
+  // Форматирование денежной суммы (рубли/копейки)
+  function formatMoney(amount) {
+    if (Math.abs(amount) < 1) {
+      // Показываем копейки для сумм меньше рубля
+      const kopecks = Math.round(amount * 100);
+      return kopecks + ' коп.';
+    } else {
+      // Показываем рубли с двумя знаками после запятой
+      return amount.toFixed(2) + ' ₽';
+    }
+  }
+
+  // Восстановление накопленных значений при перезагрузке страницы
+  function restoreCounters() {
+    if (!isRunning) return;
+    
+    const now = new Date();
+    const timeDiff = (now - lastUpdateTime) / 1000; // разница в секундах
+    
+    if (timeDiff > 0) {
+      earned += totalIncomePerSec() * timeDiff;
+      spent += totalExpensePerSec() * timeDiff;
+      saveData();
+    }
+    
+    lastUpdateTime = now;
+    localStorage.setItem('lastUpdateTime', lastUpdateTime);
+  }
+
+  function updateLists() {
+    const incomeList = document.getElementById("income-list");
+    const expenseList = document.getElementById("expense-list");
+    
+    incomeList.innerHTML = incomes.map((item, i) => `
+      <li class="list-item">
+        <span class="list-item-name">${item.name || 'Без названия'}</span>
+        <span class="list-item-amount">${item.amount.toLocaleString()} ₽</span>
+        <button class="delete-btn" onclick="removeIncome(${i})">×</button>
+      </li>
+    `).join("");
+    
+    expenseList.innerHTML = expenses.map((item, i) => `
+      <li class="list-item">
+        <span class="list-item-name">${item.name || 'Без названия'}</span>
+        <span class="list-item-amount">${item.amount.toLocaleString()} ₽</span>
+        <button class="delete-btn" onclick="removeExpense(${i})">×</button>
+      </li>
+    `).join("");
+    
+    document.getElementById("total-income").textContent = `${totalIncome().toLocaleString()} ₽`;
+    document.getElementById("total-expense").textContent = `${totalExpense().toLocaleString()} ₽`;
+    
+    updateRateTable();
+    updateStartButtonState();
+    saveData();
+  }
+
+  function addIncome() {
+    const nameInput = document.getElementById("incomeNameInput");
+    const amountInput = document.getElementById("incomeInput");
+    const name = nameInput.value.trim();
+    const amount = parseFloat(amountInput.value);
+    
+    if (!isNaN(amount) && amount > 0) {
+      incomes.push({ name, amount });
+      nameInput.value = "";
+      amountInput.value = "";
+      updateLists();
+    } else {
+      alert("Пожалуйста, введите корректную сумму дохода");
+    }
+  }
+
+  function addExpense() {
+    const nameInput = document.getElementById("expenseNameInput");
+    const amountInput = document.getElementById("expenseInput");
+    const name = nameInput.value.trim();
+    const amount = parseFloat(amountInput.value);
+    
+    if (!isNaN(amount) && amount > 0) {
+      expenses.push({ name, amount });
+      nameInput.value = "";
+      amountInput.value = "";
+      updateLists();
+    } else {
+      alert("Пожалуйста, введите корректную сумму расхода");
+    }
+  }
+
+  function removeIncome(index) {
+    if (confirm("Удалить этот источник дохода?")) {
+      incomes.splice(index, 1);
+      updateLists();
+    }
+  }
+
+  function removeExpense(index) {
+    if (confirm("Удалить эту статью расходов?")) {
+      expenses.splice(index, 1);
+      updateLists();
+    }
+  }
+
+  function updateCounters() {
+    const now = new Date();
+    const timeDiff = (now - lastUpdateTime) / 1000; // разница в секундах
+    
+    if (timeDiff > 0) {
+      earned += totalIncomePerSec() * timeDiff;
+      spent += totalExpensePerSec() * timeDiff;
+      
+      localStorage.setItem("earned", earned);
+      localStorage.setItem("spent", spent);
+      
+      lastUpdateTime = now;
+      localStorage.setItem('lastUpdateTime', lastUpdateTime);
+    }
+    
+    document.getElementById("earned").textContent = formatMoney(earned);
+    document.getElementById("spent").textContent = formatMoney(spent);
+    
+    const balance = earned - spent;
+    const balanceEl = document.getElementById("balance");
+    balanceEl.textContent = formatMoney(balance);
+    balanceEl.className = balance >= 0 ? "positive" : "negative";
+    
+    // Обновляем текущее время
+    document.getElementById("current-time").textContent = now.toLocaleTimeString();
+    
+    // Обновляем прошедшее время
+    updateElapsedTime();
+    
+    // Обновляем таблицу доходов/расходов
+    updateRateTable();
+  }
+  
+  function updateElapsedTime() {
+    if (!isRunning) return;
+    
+    const now = new Date();
+    const diff = Math.floor((now - startTime) / 1000); // разница в секундах
+    
+    const hours = Math.floor(diff / 3600);
+    const minutes = Math.floor((diff % 3600) / 60);
+    const seconds = diff % 60;
+    
+    const formattedTime = [
+      hours.toString().padStart(2, '0'),
+      minutes.toString().padStart(2, '0'),
+      seconds.toString().padStart(2, '0')
+    ].join(':');
+    
+    document.getElementById("elapsed-time").textContent = formattedTime;
+  }
+  
+  function updateRateTable() {
+    const incomePerSec = totalIncomePerSec();
+    const expensePerSec = totalExpensePerSec();
+    const differencePerSec = incomePerSec - expensePerSec;
+    
+    document.getElementById("per-second-income").textContent = formatMoney(incomePerSec);
+    document.getElementById("per-second-expense").textContent = formatMoney(expensePerSec);
+    document.getElementById("per-second-difference").textContent = formatMoney(differencePerSec);
+    document.getElementById("per-second-difference").className = differencePerSec >= 0 ? "positive" : "negative";
+    
+    const incomePerMin = incomePerSec * SECONDS_IN_MINUTE;
+    const expensePerMin = expensePerSec * SECONDS_IN_MINUTE;
+    const differencePerMin = incomePerMin - expensePerMin;
+    
+    document.getElementById("per-minute-income").textContent = formatMoney(incomePerMin);
+    document.getElementById("per-minute-expense").textContent = formatMoney(expensePerMin);
+    document.getElementById("per-minute-difference").textContent = formatMoney(differencePerMin);
+    document.getElementById("per-minute-difference").className = differencePerMin >= 0 ? "positive" : "negative";
+    
+    const incomePerHour = incomePerSec * SECONDS_IN_HOUR;
+    const expensePerHour = expensePerSec * SECONDS_IN_HOUR;
+    const differencePerHour = incomePerHour - expensePerHour;
+    
+    document.getElementById("per-hour-income").textContent = formatMoney(incomePerHour);
+    document.getElementById("per-hour-expense").textContent = formatMoney(expensePerHour);
+    document.getElementById("per-hour-difference").textContent = formatMoney(differencePerHour);
+    document.getElementById("per-hour-difference").className = differencePerHour >= 0 ? "positive" : "negative";
+    
+    const incomePerDay = incomePerSec * SECONDS_IN_DAY;
+    const expensePerDay = expensePerSec * SECONDS_IN_DAY;
+    const differencePerDay = incomePerDay - expensePerDay;
+    
+    document.getElementById("per-day-income").textContent = formatMoney(incomePerDay);
+    document.getElementById("per-day-expense").textContent = formatMoney(expensePerDay);
+    document.getElementById("per-day-difference").textContent = formatMoney(differencePerDay);
+    document.getElementById("per-day-difference").className = differencePerDay >= 0 ? "positive" : "negative";
+    
+    const incomePerMonth = totalIncome();
+    const expensePerMonth = totalExpense();
+    const differencePerMonth = incomePerMonth - expensePerMonth;
+    
+    document.getElementById("per-month-income").textContent = incomePerMonth.toLocaleString() + " ₽";
+    document.getElementById("per-month-expense").textContent = expensePerMonth.toLocaleString() + " ₽";
+    document.getElementById("per-month-difference").textContent = differencePerMonth.toLocaleString() + " ₽";
+    document.getElementById("per-month-difference").className = differencePerMonth >= 0 ? "positive" : "negative";
+  }
+  
+  function startCalculation() {
+    if (incomes.length === 0 && expenses.length === 0) {
+      alert("Добавьте хотя бы один доход или расход для начала расчета");
+      return;
+    }
+    
+    isRunning = true;
+    startTime = new Date();
+    lastUpdateTime = new Date();
+    earned = 0;
+    spent = 0;
+    
+    localStorage.setItem('isRunning', true);
+    localStorage.setItem('startTime', startTime);
+    localStorage.setItem('lastUpdateTime', lastUpdateTime);
+    localStorage.setItem('earned', earned);
+    localStorage.setItem('spent', spent);
+    
+    document.getElementById("status-info").textContent = "Расчет запущен";
+    updateStartButtonState();
+    
+    if (updateInterval) {
+      clearInterval(updateInterval);
+    }
+    
+    updateInterval = setInterval(updateCounters, UPDATE_INTERVAL);
+    updateCounters();
+  }
+  
+  function stopCalculation() {
+    isRunning = false;
+    localStorage.setItem('isRunning', false);
+    
+    if (updateInterval) {
+      clearInterval(updateInterval);
+      updateInterval = null;
+    }
+    
+    document.getElementById("status-info").textContent = "Расчет остановлен";
+    updateStartButtonState();
+  }
+  
+  function updateStartButtonState() {
+    const startBtn = document.getElementById("startBtn");
+    
+    if (isRunning) {
+      startBtn.textContent = "Расчет запущен";
+      startBtn.disabled = true;
+    } else {
+      startBtn.textContent = "Начать расчет";
+      startBtn.disabled = false;
+    }
+  }
+
+  function totalIncome() {
+    return incomes.reduce((sum, item) => sum + item.amount, 0);
+  }
+  
+  function totalExpense() {
+    return expenses.reduce((sum, item) => sum + item.amount, 0);
+  }
+
+  function totalIncomePerSec() {
+    return totalIncome() / SECONDS_IN_MONTH;
+  }
+  
+  function totalExpensePerSec() {
+    return totalExpense() / SECONDS_IN_MONTH;
+  }
+
+  function saveData() {
+    localStorage.setItem('incomes', JSON.stringify(incomes));
+    localStorage.setItem('expenses', JSON.stringify(expenses));
+  }
+  
+  function resetAll() {
+    if (confirm("Вы уверены, что хотите сбросить все данные? Это действие нельзя отменить.")) {
+      stopCalculation();
+      
+      incomes = [];
+      expenses = [];
+      earned = 0;
+      spent = 0;
+      startTime = new Date();
+      lastUpdateTime = new Date();
+      
+      localStorage.removeItem('incomes');
+      localStorage.removeItem('expenses');
+      localStorage.removeItem('earned');
+      localStorage.removeItem('spent');
+      localStorage.removeItem('lastUpdateTime');
+      localStorage.setItem('startTime', startTime);
+      localStorage.setItem('isRunning', false);
+      
+      updateLists();
+      updateCounters();
+      document.getElementById("status-info").textContent = "Введите данные и нажмите 'Начать расчет'";
+    }
+  }
+
+  // Инициализация
+  restoreCounters();
+  updateLists();
+  updateCounters();
+  
+  if (isRunning) {
+    updateInterval = setInterval(updateCounters, UPDATE_INTERVAL);
+    document.getElementById("status-info").textContent = "Расчет запущен";
+  }
+  
+  // Обработка нажатия Enter в полях ввода
+  document.getElementById("incomeInput").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") addIncome();
+  });
+  
+  document.getElementById("expenseInput").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") addExpense();
+  });
+</script>
+</body>
+</html>
